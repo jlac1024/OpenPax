@@ -93,9 +93,7 @@ public sealed class SpinnerPane(ViewNode node, int left, int top, SpinnerDetails
         switch (_held)
         {
             case Part.Box:
-                var dragged = Math.Clamp(_dragValue + (x - _dragX), Min, Max);
-                Sound(dragged - Value);
-                Value = dragged;
+                Value = Dragged(_dragValue + (x - _dragX));
                 break;
             case Part.Increase or Part.Decrease:
                 _heldOver = PartAt(x, y) == _held;
@@ -113,11 +111,39 @@ public sealed class SpinnerPane(ViewNode node, int left, int top, SpinnerDetails
         }
     }
 
+    // The limits are compared one at a time, as the original does, never
+    // through Math.Clamp: the Research window can leave a maximum below the
+    // minimum (a spinner at 0 when the shares already pass 100), which
+    // Math.Clamp refuses with an exception.
     private void Step(Part part)
     {
-        var next = Math.Clamp(Value + (part == Part.Increase ? 1 : -1), Min, Max);
-        Sound(next - Value);
-        Value = next;
+        if (part == Part.Increase && Value < Max)
+        {
+            Value++;
+            Sound(1);
+        }
+        else if (part == Part.Decrease && Value > Min)
+        {
+            Value--;
+            Sound(-1);
+        }
+    }
+
+    /// <summary>
+    /// The value a drag reaches: it sounds only inside the
+    /// limits, then is held to the minimum first and the maximum second.
+    /// Quirk kept: with the maximum below the minimum a drag above the
+    /// minimum lands on the maximum, below the minimum. The Research window
+    /// avoids that with Fixes.ResearchSharesHeld.
+    /// </summary>
+    private int Dragged(int wanted)
+    {
+        if (wanted >= Min && wanted <= Max)
+        {
+            Sound(wanted - Value);
+        }
+
+        return wanted < Min ? Min : wanted > Max ? Max : wanted;
     }
 
     /// <summary>Its sound on a step up, the sound plus 100 on a step down, none at a limit.</summary>

@@ -57,13 +57,16 @@ public sealed class ResearchScreen : Screen
         var advisor = Window.Get<AdvisorPortraitPane>(Advisor);
         (advisor.Player, advisor.Role, advisor.Variant) = (player, 0, 1);
 
-        // Quirk kept: each maximum starts at the value plus
-        // 100, so the first change after opening is not held to what is left.
+        // Quirk kept unless fixed: each maximum starts at the
+        // value plus 100, so the first change after opening is not held to
+        // what is left. Past 100 that leaves some maximum below its minimum,
+        // and a drag on that spinner then lands below 0.
+        var headroom = _session.Game.Fixed(Fixes.ResearchSharesHeld) ? 100 - player.Research.Sum() : 100;
         for (var f = 0; f < Fields; f++)
         {
             var spinner = Window.Get<SpinnerPane>(FirstSpinner + f);
             spinner.Value = player.Research[f];
-            spinner.Max = spinner.Value + 100;
+            spinner.Max = spinner.Value + headroom;
             spinner.PercentSuffix = true;
 
             var slot = Window.Get<ResearchSlotPane>(FirstSlot + f);

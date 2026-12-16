@@ -47,10 +47,16 @@ lights up), in plain terms.
 12. **The colonize key needs no colony ship** (Game.Commands.cs): "c"
     founds a colony from any fleet, even one with no colony ship left or
     no longer at the planet.
+13. **Research shares past 100** (ResearchScreen.cs, SpinnerPane.cs): when
+    the Research window opens, each slider may rise 100 past its value, so
+    the first change can take the shares over 100. The game holds the field
+    to what is left, but the sliders then allow less than nothing: an empty
+    field's slider has a top below 0, and dragging it sets a share below 0,
+    which the game takes as sent.
 
 ## Picked (Jeff, 2026-10-22)
 
-All twelve are fixes now, off by default (1 and 10 added after a first
+All twelve are fixes now (13 was added later, on Jeff's word, 2026-12-16), off by default (1 and 10 added after a first
 pick of ten, whose wording had them backwards): Options, GAMEPLAY tab. Each is a `Sim.Fixes`
 flag; the game carries its set (`Game.Fixes`), taken from the settings
 when a new game starts (the host's for a network game, which guests get
@@ -72,3 +78,4 @@ games as the original keep their hashes and replays.
 | 12 | FixColonizeNeedsShip | the colonize key needs the fleet at the planet with a colony ship |
 | 1 | FixTradeKeepsAllShips | a full fleet hands the rest of a trade's ships to a new one |
 | 10 | FixStrangersIndifferent | an empire that never met the victim does not think worse of the attacker |
+| 13 | FixResearchSharesHeld | the sliders are held to what is left of 100 from the first change, and the game takes no share below 0 (added 2026-12-16, from issue 3) |

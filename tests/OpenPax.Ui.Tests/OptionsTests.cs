@@ -130,7 +130,7 @@ public sealed class OptionsTests
         _ = app.Tick(0).ToList();
         app.DrawCanvas(new OpenPax.Render.TrueColor.Canvas(1280, 960), OpenPax.Render.ClassicPlacement.For(1280, 960, 640, 480));
         var boxes = Preferences.FixNames.Values.Select(n => form.Get<OpenPax.Forms.Controls.CheckBox>(n)).ToList();
-        Assert.Equal(12, boxes.Count);
+        Assert.Equal(13, boxes.Count);
         Assert.All(boxes, b => Assert.True(b.Bounds.Bottom <= tabs.Bounds.Bottom && b.Bounds.Right <= tabs.Bounds.Right, b.Name + " fits"));
 
         model.FixFleetsJoinBattles = true;

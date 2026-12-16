@@ -416,6 +416,7 @@ Fixes to the original's bugs a game may play with (docs/sim/fix-candidates.md), 
 | `ColonizeNeedsShip` | 512 | The colonize key needs a colony ship in a fleet at the planet. |
 | `TradeKeepsAllShips` | 1024 | A trade of more ships than a fleet holds fills a new fleet for the rest, rather than losing them. |
 | `StrangersIndifferent` | 2048 | An empire that never met the victim of an attack does not hold it against the attacker. |
+| `ResearchSharesHeld` | 4096 | Research shares stay within 100 and never go below 0, from the first change after the Research window opens. |
 
 <a id="type-gamenotice"></a>
 
