@@ -70,6 +70,7 @@
           <CheckBox x:Name="FixOwnYardRefits" Text="Refits only at your own yards" IsChecked="{Binding FixOwnYardRefits}" />
           <CheckBox x:Name="FixColonizeNeedsShip" Text="Colonizing needs a colony ship" IsChecked="{Binding FixColonizeNeedsShip}" />
           <CheckBox x:Name="FixStrangersIndifferent" Text="Strangers ignore your attacks" IsChecked="{Binding FixStrangersIndifferent}" />
+          <CheckBox x:Name="FixResearchSharesHeld" Text="Research shares stay within 100" IsChecked="{Binding FixResearchSharesHeld}" />
         </StackPanel>
         </TabItem>
         <TabItem Header="UPDATES">

@@ -1,3 +1,4 @@
+using OpenPax.Sim.Commands;
 using OpenPax.Sim.Galaxy;
 using OpenPax.Sim.Players;
 using OpenPax.Sim.Setup;
@@ -102,6 +103,16 @@ public sealed class FixesTests
         var ship = fleet.Ships[0];
         game.MarkRefit(human, ship.ShipId, human.Designs.OfType<Design>().First().Slot);
         Assert.Equal(!fixedGame, ship.Refit is not null);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void AShareBelowZeroIsRefusedWithTheFix(bool fixedGame)
+    {
+        var (game, human, _) = NewGame(fixedGame ? Fixes.ResearchSharesHeld : Fixes.None);
+        game.Apply(new AllocationCommand(human.Index, 1, -3));
+        Assert.Equal(fixedGame ? 0 : -3, human.Research[1]);
     }
 
     [Fact]

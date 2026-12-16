@@ -90,7 +90,8 @@ public sealed partial class Game
                 StopResearch(player, c.Field);
                 break;
             case AllocationCommand c:
-                SetAllocation(player, c.Field, c.Value);
+                // Bug kept unless fixed: a share below 0 is taken as sent.
+                SetAllocation(player, c.Field, Fixed(Fixes.ResearchSharesHeld) ? Math.Max(0, c.Value) : c.Value);
                 break;
             case SpendingCommand c:
                 SetSpending(player, c.Field, c.Value);

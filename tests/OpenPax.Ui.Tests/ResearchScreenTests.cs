@@ -83,6 +83,52 @@ public class ResearchScreenTests
     }
 
     [Fact]
+    public void AnEmptyFieldPastTheTotalDoesNotCrash()
+    {
+        var app = InGame();
+        int[] shares = [100, 0, 0, 0, 0];
+        shares.CopyTo(app.Session!.Local.Research, 0);
+        app.Command(UiCommand.Research);
+        var first = app.Current.Window.Get<SpinnerPane>(18020);
+        var empty = app.Current.Window.Get<SpinnerPane>(18021);
+
+        // The opening quirk takes the first field to 101, which leaves every
+        // maximum one below its value: the empty field's is -1, under its
+        // minimum of 0. Stepping it used to throw.
+        Click(app, first.Left + 17 + 45 + 8, first.Top + 6);
+        Assert.Equal(-1, empty.Max);
+        Click(app, empty.Left + 17 + 45 + 8, empty.Top + 6);
+        Click(app, empty.Left + 8, empty.Top + 6);
+        Assert.Equal(0, empty.Value);
+    }
+
+    [Fact]
+    public void WithTheFixTheSharesStayWithinOneHundredAndAboveZero()
+    {
+        var app = InGame();
+        app.Session!.Game.Fixes = Fixes.ResearchSharesHeld;
+        int[] shares = [100, 0, 0, 0, 0];
+        shares.CopyTo(app.Session.Local.Research, 0);
+        app.Command(UiCommand.Research);
+        var first = app.Current.Window.Get<SpinnerPane>(18020);
+        var empty = app.Current.Window.Get<SpinnerPane>(18021);
+
+        Click(app, first.Left + 17 + 45 + 8, first.Top + 6);
+        Assert.Equal(100, first.Value);
+        Assert.Equal(0, empty.Max);
+
+        // A drag right on the empty field's box stays at 0, not below.
+        var box = empty.Left + 17 + 10;
+        app.MouseDown(box, empty.Top + 6, 1, 0);
+        app.MouseMove(box + 20, empty.Top + 6, 10);
+        _ = app.Tick(10).ToList();
+        app.MouseUp(box + 20, empty.Top + 6);
+        _ = app.Tick(20).ToList();
+        Assert.Equal(0, empty.Value);
+        Assert.Equal([100, 0, 0, 0, 0], app.Session.Local.Research);
+    }
+
+    [Fact]
     public void ClickingAProjectShowsItsField()
     {
         var (app, session) = AtResearch();

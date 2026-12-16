@@ -158,6 +158,12 @@ public sealed class OptionsModel(UiApp app) : Observable
         set => Keep(Preferences.FixNames[Fixes.StrangersIndifferent], value ? 1 : 0);
     }
 
+    public bool FixResearchSharesHeld
+    {
+        get => _prefs.Flag(Preferences.FixNames[Fixes.ResearchSharesHeld]);
+        set => Keep(Preferences.FixNames[Fixes.ResearchSharesHeld], value ? 1 : 0);
+    }
+
     public bool ZeroPauses
     {
         get => _prefs.Flag(Preferences.ZeroPauses);

@@ -46,4 +46,7 @@ public enum Fixes
 
     /// <summary>An empire that never met the victim of an attack does not hold it against the attacker.</summary>
     StrangersIndifferent = 1 << 11,
+
+    /// <summary>Research shares stay within 100 and never go below 0, from the first change after the Research window opens.</summary>
+    ResearchSharesHeld = 1 << 12,
 }
