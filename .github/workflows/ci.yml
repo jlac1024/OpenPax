@@ -12,25 +12,54 @@ on:
 permissions:
   contents: read
 
+env:
+  # NuGet retries a failed download itself, with a pause, before a
+  # restore gives up.
+  NUGET_ENABLE_ENHANCED_HTTP_RETRY: 'true'
+  NUGET_ENHANCED_MAX_NETWORK_TRY_COUNT: '6'
+  NUGET_ENHANCED_NETWORK_RETRY_DELAY_MILLISECONDS: '2000'
+
 jobs:
+  # The Linux image the release builds on, so CI tests the same one:
+  # Ubuntu 22.04 while GitHub offers it, else the newest (tools/linux_runner.sh).
+  runner:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      linux: ${{ steps.pick.outputs.runner }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: tools/linux_runner.sh
+          sparse-checkout-cone-mode: false
+      - id: pick
+        run: echo "runner=$(tools/linux_runner.sh)" >> "$GITHUB_OUTPUT"
+
   linux:
-    runs-on: ubuntu-22.04
+    needs: runner
+    runs-on: ${{ needs.runner.outputs.linux }}
     timeout-minutes: 45
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@v6
         with:
           global-json-file: global.json
+      # NuGet packages kept between runs, so a run seldom downloads them.
+      - uses: actions/cache@v6
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', 'Directory.Build.props', 'Directory.Packages.props', 'global.json') }}
+          restore-keys: nuget-${{ runner.os }}-
       # tools/deps.py reads TOML with tomllib (Python 3.11 and later).
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
 
       # SDL3, FFmpeg and x264 take most of a build: kept between runs, keyed
       # on their pins and the scripts that build them.
       - id: native
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: |
             deps/archives

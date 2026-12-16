@@ -9,6 +9,11 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$ROOT"
 
+# .NET takes environment variables as build properties: a stray VERSION
+# (a release workflow's tag, say "v0.1.10") would become the package version
+# and fail the restore. Release bundles get theirs from tools/package.sh.
+unset VERSION
+
 # Where your copy of the game is, for the import step and the tests that
 # need its files: OPENPAX_GAME, a GOG game folder, a folder holding one, or
 # GOG's offline installer. Set it in the environment, or in build/local.env
@@ -86,12 +91,20 @@ if ! cmp -s "$ROOT/build/native/FfmpegAbi.g.cs" "$ROOT/src/OpenPax.Media/Video/F
 fi
 
 step "restore"
-# Once more if the runtime dies at start (the same "Internal CLR error" the
-# tests see now and then on this machine).
-if ! dotnet restore OpenPax.slnx --nologo; then
-  echo "restore failed; trying once more"
-  dotnet restore OpenPax.slnx --nologo
-fi
+# Up to three tries, with a pause between: the runtime dies at start now
+# and then on this machine (the "Internal CLR error" the tests see too), and
+# NuGet's server has failed whole restores on GitHub's runners.
+for try in 1 2 3; do
+  if dotnet restore OpenPax.slnx --nologo; then
+    break
+  fi
+  if [[ $try == 3 ]]; then
+    echo "restore failed three times" >&2
+    exit 1
+  fi
+  echo "restore failed; trying again in $((try * 20)) seconds"
+  sleep $((try * 20))
+done
 
 step "format"
 # Only the C# files changed since the last clean check are checked, unless
