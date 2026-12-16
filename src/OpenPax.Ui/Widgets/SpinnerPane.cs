@@ -62,14 +62,19 @@ public sealed class SpinnerPane(ViewNode node, int left, int top, SpinnerDetails
         return In(Decrease) ? Part.Decrease : In(Increase) ? Part.Increase : In(Box) ? Part.Box : Part.None;
     }
 
-    /// <summary>Over the value box the pointer becomes the slide pointer, which drags the value.</summary>
+    /// <summary>
+    /// Tells the window which spinner the pointer is over; over the value box
+    /// the pointer becomes the slide pointer, which drags the value.
+    /// </summary>
     protected internal override void MouseWithin(int x, int y)
     {
+        Post(UiMessage.Within, Id);
         Assets.Cursor.Show(PartAt(x, y) == Part.Box ? MouseCursor.Slide : MouseCursor.Arrow);
     }
 
     protected internal override void MouseLeft()
     {
+        Post(UiMessage.Left, 0);
         Assets.Cursor.Show(MouseCursor.Arrow);
     }
 

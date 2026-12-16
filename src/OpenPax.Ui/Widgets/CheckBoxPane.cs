@@ -25,6 +25,19 @@ public sealed class CheckBoxPane(ViewNode node, int left, int top, CheckBoxDetai
         _shown = value;
     }
 
+    // the check box shares the button's hover slot, so
+    // windows hear which box the pointer is over (the species designer's
+    // help line goes by it).
+    protected internal override void MouseWithin(int x, int y)
+    {
+        Post(UiMessage.Within, Id);
+    }
+
+    protected internal override void MouseLeft()
+    {
+        Post(UiMessage.Left, 0);
+    }
+
     protected internal override void MouseDown(int x, int y, int clicks)
     {
         _tracking = true;

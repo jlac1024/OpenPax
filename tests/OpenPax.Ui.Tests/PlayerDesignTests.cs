@@ -32,6 +32,28 @@ public class PlayerDesignTests
 
     private static string Text(UiApp app, int id) => app.Current.Window.Get<TextLinePane>(id).Text;
 
+    [Theory]
+    [InlineData(11310)] // a physical attribute check box
+    [InlineData(11315)] // a cultural attribute check box
+    [InlineData(11322)] // a rate spinner
+    public void HoveringAnAttributeShowsItsHelp(int id)
+    {
+        var (app, _) = AtDesigner();
+        var pane = app.Current.Window.Get(id);
+        var help = app.Current.Window.Get<WrappedTextPane>(11350);
+        for (var t = 1000L; t <= 2000; t += 50)
+        {
+            app.MouseMove(pane.Left + 3, pane.Top + 3, t);
+            _ = app.Tick(t).ToList();
+        }
+
+        Assert.NotEqual("", help.Text);
+
+        app.MouseMove(5, 5, 2050);
+        _ = app.Tick(2050).ToList();
+        Assert.Equal("", help.Text);
+    }
+
     [Fact]
     public void TheDesignerStartsFromTheStockSpeciesUnnamed()
     {
