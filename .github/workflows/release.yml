@@ -227,7 +227,9 @@ jobs:
   macos:
     needs: check
     if: needs.check.outputs.build == 'true'
-    runs-on: macos-14
+    # GitHub no longer runs macos-14 (found 2026-12-16). The bundle still runs
+    # on macOS 13 and later: build_native_macos.sh sets the deployment target.
+    runs-on: macos-15
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
