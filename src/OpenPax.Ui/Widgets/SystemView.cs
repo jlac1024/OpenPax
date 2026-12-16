@@ -389,9 +389,19 @@ internal sealed class SystemView(MapPane pane, UiAssets assets)
         }
     }
 
-    private static double Wrap(double degrees)
+    /// <summary>An angle in [0, 360), safe to index the 360-entry trig tables with.</summary>
+    internal static double Wrap(double degrees)
     {
         var a = degrees % 360.0;
-        return a < 0 ? a + 360.0 : a;
+        if (a < 0)
+        {
+            a += 360.0;
+        }
+
+        // A remainder a hair below zero rounds up to exactly 360 when 360 is
+        // added. A retrograde moon crossing zero hits this (for example angle
+        // 12.5 at speed -25/22 after 11 steps), and index 360 is past the end
+        // of the tables.
+        return a >= 360.0 ? 0.0 : a;
     }
 }
