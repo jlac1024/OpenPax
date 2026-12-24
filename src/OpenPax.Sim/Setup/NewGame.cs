@@ -30,6 +30,7 @@ public static class NewGame
         // The galaxy reseeds, so it is the same for a seed and star count
         // whoever plays.
         game.Universe = UniverseGenerator.Generate(setup.Seed, setup.StarCount, tables.GalaxyNames, game.Random, game.ObjectIds, tables.PlanetKinds);
+        game.StartSight();
 
         // each player's home, then its assets, in turn.
         var free = Enumerable.Repeat(true, setup.StarCount).ToArray();

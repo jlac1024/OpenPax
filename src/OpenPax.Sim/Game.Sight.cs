@@ -19,6 +19,23 @@ public sealed partial class Game
     }
 
     /// <summary>
+    /// Every player's sight of a galaxy just made: nothing seen yet, except
+    /// that a Psychic species has every system in view from the start. The
+    /// original sets this as it makes each system, with the players there
+    /// already. No draws, and nobody meets.
+    /// </summary>
+    internal void StartSight()
+    {
+        foreach (var star in Universe.Stars)
+        {
+            foreach (var player in Players)
+            {
+                SetSight(star, player, Star.Unseen);
+            }
+        }
+    }
+
+    /// <summary>
     /// Works out every player's sight of a system after something there
     /// changed, and players present there meet. A player shown the system
     /// some other way (espionage, trade) first remembers it. No draws.

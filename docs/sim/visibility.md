@@ -42,14 +42,17 @@ or a fleet there. Steps:
 
 Setting a level gives 2 instead to a Psychic species or an
 eliminated player. So those never lose sight once a system is set for
-them; they do not see systems no update has touched.
+them. An eliminated player does not see systems no update has touched
+since; a Psychic species sees every system from the start (below).
 
 The whole update is skipped when the app's game-running byte
 (+0x5C) is clear. It is set when a game is made, before setup
 , and cleared when the game is torn down, so it
 is set throughout setup and play; the port has no such byte.
 
-New systems start at 0 for everyone.
+New systems start at 0, but through the same setter, and the
+players are made before the galaxy. So a Psychic species, a
+computer player's too, starts with every system at 2. Nobody meets by it.
 
 ## Meeting
 
