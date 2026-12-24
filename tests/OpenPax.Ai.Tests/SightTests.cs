@@ -1,6 +1,7 @@
 using OpenPax.Sim;
 using OpenPax.Sim.Galaxy;
 using OpenPax.Sim.Players;
+using OpenPax.Sim.Setup;
 
 namespace OpenPax.Ai.Tests;
 
@@ -11,6 +12,26 @@ public class SightTests
     {
         var game = AiGames.New();
         Assert.All(game.Players, p => Assert.Equal(Star.InView, game.Universe.Stars[p.HomeStar].Sight[p.Index]));
+    }
+
+    /// <summary>A custom species with only the Psychic trait added, as the species designer makes it.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void OnlyAPsychicSpeciesSeesEverySystemFromTheStart(bool psychic)
+    {
+        var tables = AiGames.Tables();
+        var traits = new bool[5];
+        traits[Species.Psychic] = psychic;
+        var species = tables.Species[0] with { PhysicalTraits = traits };
+        var game = NewGame.Create(new GameSetup(1234, 30, 2, 3, [new HumanPlayerSetup("Tester", 0, 0, species)]), tables, new ComputerPlayer());
+        var (human, other) = (game.Players[0], game.Players[1]);
+
+        Assert.Equal(psychic, game.Universe.Stars.All(s => s.Sight[human.Index] == Star.InView));
+        Assert.Equal(Star.InView, game.Universe.Stars[human.HomeStar].Sight[human.Index]);
+
+        // Seeing the other's home is not meeting its owner.
+        Assert.Equal(Treaty.None, human.Treaties[other.Index].Level());
     }
 
     [Fact]
