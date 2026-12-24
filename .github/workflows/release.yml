@@ -144,6 +144,7 @@ jobs:
       # The Windows libraries and converter, kept while their pins and build
       # script are the same. With them restored nothing is compiled, so the
       # cross-compilers (from Ubuntu's mirror, slow at times) are not needed.
+      # native.yml makes this cache on main, with the same path and key.
       - id: native
         uses: actions/cache@v6
         with:
@@ -274,7 +275,8 @@ jobs:
       - name: Packages
         timeout-minutes: 10
         run: brew install cmake pkg-config
-      # The same for the Mac (tools/build_native_macos.sh keeps a stamp too).
+      # The same for the Mac (tools/build_native_macos.sh keeps a stamp too),
+      # also made by native.yml.
       - uses: actions/cache@v6
         with:
           path: build/native-osx-arm64

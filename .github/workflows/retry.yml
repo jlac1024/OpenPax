@@ -1,12 +1,12 @@
-# A CI or Release run that fails is run again once by itself, its failed
-# jobs only. GitHub's runners and the servers a build downloads from fail
+# A CI, Release or Native libraries run that fails is run again once by
+# itself, its failed jobs only. GitHub's runners and the servers a build downloads from fail
 # now and then (a NuGet restore, a Mac runner that never came), and one more
 # try usually gets through. A second failure is left for a person to read.
 name: Retry
 
 on:
   workflow_run:
-    workflows: [CI, Release]
+    workflows: [CI, Release, Native libraries]
     types: [completed]
 
 permissions:
