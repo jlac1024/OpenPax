@@ -43,7 +43,10 @@ This builds everything as usual, then:
 ## Releases
 
 GitHub Actions makes the release bundles (`.github/workflows/release.yml`)
-for a version tag such as `v0.1.0`, or by hand as a draft:
+for a version tag such as `v0.1.0`, or by hand as a draft. The Windows and
+Mac native libraries come from caches that `.github/workflows/native.yml`
+makes on main, when their pins or build scripts change, and keeps with a run
+twice a week; a release without them builds the libraries itself.
 
 - **Linux x64** on Ubuntu 22.04 (for an older glibc): `build.sh`, then
   `tools/package.sh linux-x64 VERSION`.
